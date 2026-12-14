@@ -1,0 +1,580 @@
+{
+ "_about": "Names that trigger a B-roll cutaway the moment they are spoken (scripts/broll_names.py). Keys are the on-screen name; 'alias' = other spellings/forms; 'tag' = small subtitle on generated cards and framed scenes; 'art' = search words for classical paintings (Wikimedia Commons / Openverse); 'stock' = search words for Pexels / Pixabay photos and videos; 'default': false = only used when asked for (--names or --include); 'ambiguous': true = only matched when capitalised and not first word of a sentence (Job, Mark...). Add your own names freely.",
+ "people": {
+  "Adam": {
+   "tag": "The first man",
+   "art": "Adam Eden painting",
+   "stock": "garden paradise morning light"
+  },
+  "Eve": {
+   "tag": "Mother of all living",
+   "art": "Adam and Eve painting",
+   "stock": "garden apple tree"
+  },
+  "Cain": {
+   "tag": "The first brother",
+   "art": "Cain and Abel painting",
+   "stock": "field dusk lonely"
+  },
+  "Abel": {
+   "tag": "The first offering",
+   "art": "Cain and Abel painting",
+   "stock": "lamb field"
+  },
+  "Enoch": {
+   "tag": "Walked with God",
+   "art": "Enoch painting bible",
+   "stock": "path into light clouds"
+  },
+  "Methuselah": {
+   "tag": "The oldest man",
+   "art": "Methuselah painting",
+   "stock": "old man wrinkles portrait"
+  },
+  "Noah": {
+   "tag": "Builder of the ark",
+   "art": "Noah ark painting",
+   "stock": "stormy sea waves rain"
+  },
+  "Abraham": {
+   "alias": [
+    "Abram"
+   ],
+   "tag": "Father of many nations",
+   "art": "Abraham painting bible",
+   "stock": "desert night sky stars"
+  },
+  "Sarah": {
+   "alias": [
+    "Sarai"
+   ],
+   "tag": "Mother of nations",
+   "art": "Sarah Abraham painting",
+   "stock": "desert tent woman"
+  },
+  "Lot": {
+   "tag": "Nephew of Abraham",
+   "art": "Lot Sodom painting",
+   "stock": "burning city night",
+   "ambiguous": true
+  },
+  "Hagar": {
+   "tag": "Seen by God",
+   "art": "Hagar Ishmael painting",
+   "stock": "desert well woman"
+  },
+  "Ishmael": {
+   "tag": "Son of Hagar",
+   "art": "Hagar Ishmael painting",
+   "stock": "desert boy"
+  },
+  "Isaac": {
+   "tag": "Son of the promise",
+   "art": "sacrifice of Isaac painting",
+   "stock": "mountain altar sunrise"
+  },
+  "Rebekah": {
+   "alias": [
+    "Rebecca"
+   ],
+   "tag": "Wife of Isaac",
+   "art": "Rebekah well painting",
+   "stock": "woman water jar well"
+  },
+  "Esau": {
+   "tag": "Brother of Jacob",
+   "art": "Esau Jacob painting",
+   "stock": "hunter bow field"
+  },
+  "Jacob": {
+   "tag": "Renamed Israel",
+   "art": "Jacob wrestling angel painting",
+   "stock": "ladder stairs light night"
+  },
+  "Rachel": {
+   "tag": "Beloved wife of Jacob",
+   "art": "Rachel Jacob painting",
+   "stock": "shepherdess sheep"
+  },
+  "Leah": {
+   "tag": "Mother of Judah",
+   "art": "Leah Rachel painting",
+   "stock": "woman veil portrait"
+  },
+  "Judah": {
+   "tag": "Son of Jacob",
+   "art": "Judah Tamar painting",
+   "stock": "lion portrait"
+  },
+  "Joseph": {
+   "tag": "Dreamer, ruler in Egypt",
+   "art": "Joseph brothers Egypt painting",
+   "stock": "colorful fabric robe"
+  },
+  "Benjamin": {
+   "tag": "Youngest son of Jacob",
+   "art": "Joseph Benjamin painting",
+   "stock": "young man portrait"
+  },
+  "Pharaoh": {
+   "tag": "King of Egypt",
+   "art": "Pharaoh painting Egypt",
+   "stock": "egypt pyramids"
+  },
+  "Moses": {
+   "tag": "Deliverer, giver of the Law",
+   "art": "Moses Red Sea painting",
+   "stock": "desert mountain sunrise"
+  },
+  "Aaron": {
+   "tag": "First high priest",
+   "art": "Aaron high priest painting",
+   "stock": "incense smoke"
+  },
+  "Miriam": {
+   "tag": "Prophetess, sister of Moses",
+   "art": "Miriam timbrel painting",
+   "stock": "tambourine dance"
+  },
+  "Joshua": {
+   "tag": "Led Israel into Canaan",
+   "art": "Joshua Jericho painting",
+   "stock": "ancient walls ruins"
+  },
+  "Caleb": {
+   "tag": "Wholehearted spy",
+   "art": "Caleb Joshua spies painting",
+   "stock": "mountain climb"
+  },
+  "Rahab": {
+   "tag": "The scarlet cord",
+   "art": "Rahab spies painting",
+   "stock": "red rope window"
+  },
+  "Gideon": {
+   "tag": "Mighty man of valour",
+   "art": "Gideon fleece painting",
+   "stock": "torch jar night"
+  },
+  "Deborah": {
+   "tag": "Judge and prophetess",
+   "art": "Deborah judge painting",
+   "stock": "palm tree"
+  },
+  "Samson": {
+   "tag": "Strongman of Israel",
+   "art": "Samson lion painting",
+   "stock": "lion strength"
+  },
+  "Delilah": {
+   "tag": "Betrayer of Samson",
+   "art": "Samson Delilah painting",
+   "stock": "scissors hair"
+  },
+  "Ruth": {
+   "tag": "Faithful daughter-in-law",
+   "art": "Ruth Boaz painting",
+   "stock": "wheat field harvest"
+  },
+  "Naomi": {
+   "tag": "Mother-in-law of Ruth",
+   "art": "Ruth Naomi painting",
+   "stock": "old woman road"
+  },
+  "Boaz": {
+   "tag": "The kinsman redeemer",
+   "art": "Ruth Boaz painting",
+   "stock": "wheat harvest"
+  },
+  "Hannah": {
+   "tag": "She prayed for a son",
+   "art": "Hannah Samuel painting",
+   "stock": "woman praying candle"
+  },
+  "Samuel": {
+   "tag": "Prophet and judge",
+   "art": "Samuel Eli painting",
+   "stock": "oil lamp night"
+  },
+  "Eli": {
+   "tag": "Priest at Shiloh",
+   "art": "Samuel Eli painting",
+   "stock": "oil lamp temple",
+   "ambiguous": true
+  },
+  "Saul": {
+   "tag": "First king of Israel",
+   "art": "Saul David painting",
+   "stock": "crown spear"
+  },
+  "Jonathan": {
+   "tag": "Friend of David",
+   "art": "David Jonathan painting",
+   "stock": "two friends embrace"
+  },
+  "David": {
+   "tag": "Shepherd king",
+   "art": "David Goliath painting",
+   "stock": "shepherd sheep hills"
+  },
+  "Goliath": {
+   "tag": "Giant of Gath",
+   "art": "David Goliath painting",
+   "stock": "giant shadow"
+  },
+  "Bathsheba": {
+   "tag": "Mother of Solomon",
+   "art": "Bathsheba painting",
+   "stock": "palace rooftop"
+  },
+  "Absalom": {
+   "tag": "Son of David",
+   "art": "Absalom painting",
+   "stock": "oak tree long hair"
+  },
+  "Abigail": {
+   "tag": "Wise peacemaker",
+   "art": "Abigail David painting",
+   "stock": "woman gifts"
+  },
+  "Solomon": {
+   "tag": "King of wisdom",
+   "art": "Judgment of Solomon painting",
+   "stock": "throne gold"
+  },
+  "Elijah": {
+   "tag": "Prophet of fire",
+   "art": "Elijah chariot fire painting",
+   "stock": "fire altar"
+  },
+  "Elisha": {
+   "tag": "The double portion",
+   "art": "Elisha painting",
+   "stock": "mantle cloak"
+  },
+  "Ahab": {
+   "tag": "King of Israel",
+   "art": "Ahab Elijah painting",
+   "stock": "dark palace"
+  },
+  "Jezebel": {
+   "tag": "Queen of Israel",
+   "art": "Jezebel painting",
+   "stock": "queen window"
+  },
+  "Naaman": {
+   "tag": "Healed in the Jordan",
+   "art": "Naaman Jordan painting",
+   "stock": "river water"
+  },
+  "Isaiah": {
+   "tag": "Prophet of the Messiah",
+   "art": "prophet Isaiah painting",
+   "stock": "scroll candle"
+  },
+  "Jeremiah": {
+   "tag": "The weeping prophet",
+   "art": "prophet Jeremiah painting",
+   "stock": "ruins tears"
+  },
+  "Ezekiel": {
+   "tag": "Prophet of dry bones",
+   "art": "Ezekiel dry bones painting",
+   "stock": "valley bones desert"
+  },
+  "Daniel": {
+   "tag": "Faithful in Babylon",
+   "art": "Daniel lions den painting",
+   "stock": "lion den"
+  },
+  "Shadrach": {
+   "tag": "In the fiery furnace",
+   "art": "fiery furnace painting",
+   "stock": "furnace fire"
+  },
+  "Nebuchadnezzar": {
+   "tag": "King of Babylon",
+   "art": "Nebuchadnezzar painting",
+   "stock": "ancient palace"
+  },
+  "Esther": {
+   "tag": "Queen for such a time",
+   "art": "Esther Ahasuerus painting",
+   "stock": "crown queen"
+  },
+  "Mordecai": {
+   "tag": "Cousin of Esther",
+   "art": "Mordecai painting",
+   "stock": "city gate"
+  },
+  "Nehemiah": {
+   "tag": "Rebuilder of the walls",
+   "art": "Nehemiah walls painting",
+   "stock": "stone wall building"
+  },
+  "Ezra": {
+   "tag": "Scribe of the Law",
+   "art": "Ezra scribe painting",
+   "stock": "scroll reading"
+  },
+  "Job": {
+   "tag": "Faithful in suffering",
+   "art": "Job painting bible",
+   "stock": "ashes storm",
+   "ambiguous": true
+  },
+  "Jonah": {
+   "tag": "The runaway prophet",
+   "art": "Jonah whale painting",
+   "stock": "whale ocean"
+  },
+  "Hosea": {
+   "tag": "Prophet of faithful love",
+   "art": "prophet Hosea painting",
+   "stock": "wedding ring"
+  },
+  "Micah": {
+   "tag": "Prophet of justice",
+   "art": "prophet Micah painting",
+   "stock": "scales justice"
+  },
+  "Malachi": {
+   "tag": "The last prophet",
+   "art": "prophet Malachi painting",
+   "stock": "sunrise"
+  },
+  "Mary": {
+   "tag": "Mother of Jesus",
+   "art": "Annunciation painting",
+   "stock": "mother baby candle"
+  },
+  "Mary Magdalene": {
+   "tag": "First witness of the risen Lord",
+   "art": "Mary Magdalene painting",
+   "stock": "empty tomb garden"
+  },
+  "Martha": {
+   "tag": "Sister of Lazarus",
+   "art": "Martha Mary painting",
+   "stock": "kitchen bread"
+  },
+  "Lazarus": {
+   "tag": "Raised from the dead",
+   "art": "raising of Lazarus painting",
+   "stock": "tomb stone light"
+  },
+  "John the Baptist": {
+   "tag": "Voice in the wilderness",
+   "art": "John the Baptist painting",
+   "stock": "river baptism"
+  },
+  "Peter": {
+   "alias": [
+    "Simon Peter"
+   ],
+   "tag": "The rock",
+   "art": "saint Peter painting",
+   "stock": "fishing boat net"
+  },
+  "Andrew": {
+   "tag": "Brother of Peter",
+   "art": "saint Andrew painting",
+   "stock": "fishermen boat"
+  },
+  "James": {
+   "tag": "Apostle",
+   "art": "saint James apostle painting",
+   "stock": "boat sea galilee"
+  },
+  "John": {
+   "tag": "The beloved disciple",
+   "art": "saint John evangelist painting",
+   "stock": "book candle"
+  },
+  "Matthew": {
+   "tag": "Tax collector turned apostle",
+   "art": "calling of saint Matthew painting",
+   "stock": "coins table"
+  },
+  "Thomas": {
+   "tag": "The doubter",
+   "art": "incredulity of saint Thomas painting",
+   "stock": "hands wounds"
+  },
+  "Judas": {
+   "tag": "The betrayer",
+   "art": "Judas kiss painting",
+   "stock": "silver coins"
+  },
+  "Nicodemus": {
+   "tag": "Came by night",
+   "art": "Nicodemus Jesus painting",
+   "stock": "night lamp"
+  },
+  "Zacchaeus": {
+   "tag": "Up the sycamore tree",
+   "art": "Zacchaeus painting",
+   "stock": "tree climbing"
+  },
+  "Bartimaeus": {
+   "tag": "Blind man who saw",
+   "art": "blind Bartimaeus painting",
+   "stock": "road beggar"
+  },
+  "Pilate": {
+   "alias": [
+    "Pontius Pilate"
+   ],
+   "tag": "Roman governor",
+   "art": "Pilate Ecce Homo painting",
+   "stock": "washing hands"
+  },
+  "Herod": {
+   "tag": "King of Judea",
+   "art": "Herod painting",
+   "stock": "palace dark"
+  },
+  "Stephen": {
+   "tag": "The first martyr",
+   "art": "stoning of Stephen painting",
+   "stock": "stones"
+  },
+  "Paul": {
+   "alias": [
+    "Saul of Tarsus"
+   ],
+   "tag": "Apostle to the Gentiles",
+   "art": "apostle Paul painting",
+   "stock": "road light"
+  },
+  "Barnabas": {
+   "tag": "Son of encouragement",
+   "art": "Paul Barnabas painting",
+   "stock": "hand on shoulder"
+  },
+  "Silas": {
+   "tag": "Sang in prison",
+   "art": "Paul Silas prison painting",
+   "stock": "prison chains"
+  },
+  "Timothy": {
+   "tag": "Son in the faith",
+   "art": "Timothy Paul painting",
+   "stock": "letter writing"
+  },
+  "Lydia": {
+   "tag": "Seller of purple",
+   "art": "Lydia Philippi painting",
+   "stock": "purple fabric"
+  },
+  "Jesus": {
+   "alias": [
+    "Christ",
+    "Jesus Christ"
+   ],
+   "tag": "The Son of God",
+   "art": "Christ painting",
+   "stock": "cross sunrise",
+   "default": false
+  },
+  "God": {
+   "alias": [
+    "Lord"
+   ],
+   "tag": "",
+   "art": "",
+   "stock": "sky light rays clouds",
+   "default": false
+  },
+  "Potiphar": {
+   "tag": "Captain of Pharaoh's guard",
+   "art": "Joseph Potiphar painting",
+   "stock": "egyptian palace"
+  },
+  "Jehoshaphat": {
+   "tag": "King of Judah",
+   "art": "Jehoshaphat painting",
+   "stock": "army singers praise"
+  },
+  "Satan": {
+   "alias": [
+    "Devil",
+    "Lucifer"
+   ],
+   "tag": "The adversary",
+   "art": "temptation Adam Eve serpent painting",
+   "stock": "serpent snake dark",
+   "default": false
+  }
+ },
+ "places": {
+  "Eden": {
+   "tag": "The garden",
+   "art": "garden of Eden painting",
+   "stock": "lush garden"
+  },
+  "Egypt": {
+   "tag": "House of bondage",
+   "art": "Egypt pyramids painting",
+   "stock": "pyramids desert"
+  },
+  "Babylon": {
+   "tag": "Empire of exile",
+   "art": "Babylon painting",
+   "stock": "ancient city"
+  },
+  "Jerusalem": {
+   "tag": "City of David",
+   "art": "Jerusalem painting",
+   "stock": "jerusalem old city"
+  },
+  "Jericho": {
+   "tag": "Walls fell down",
+   "art": "fall of Jericho painting",
+   "stock": "ancient walls"
+  },
+  "Bethlehem": {
+   "tag": "House of bread",
+   "art": "Bethlehem nativity painting",
+   "stock": "night star village"
+  },
+  "Nazareth": {
+   "tag": "Hometown of Jesus",
+   "art": "Nazareth painting",
+   "stock": "village hills"
+  },
+  "Galilee": {
+   "tag": "The sea of Galilee",
+   "art": "sea of Galilee painting",
+   "stock": "lake boat calm"
+  },
+  "Jordan": {
+   "tag": "The river",
+   "art": "Jordan river painting",
+   "stock": "river water"
+  },
+  "Sinai": {
+   "tag": "Mountain of the Law",
+   "art": "Mount Sinai painting",
+   "stock": "mountain desert"
+  },
+  "Canaan": {
+   "tag": "The promised land",
+   "art": "Canaan promised land painting",
+   "stock": "green valley"
+  },
+  "Calvary": {
+   "alias": [
+    "Golgotha"
+   ],
+   "tag": "The place of the skull",
+   "art": "crucifixion painting",
+   "stock": "three crosses hill"
+  },
+  "Rome": {
+   "tag": "Capital of the empire",
+   "art": "ancient Rome painting",
+   "stock": "rome colosseum"
+  }
+ }
+}

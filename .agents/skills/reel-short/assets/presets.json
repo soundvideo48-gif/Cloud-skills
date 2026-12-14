@@ -1,0 +1,109 @@
+{
+  "fonts": {
+    "serif_italic": ["InstrumentSerif-Italic.ttf", "EditorialNew-Italic.otf", "PPEditorialNew-Italic.otf", "GeorgiaPro-CondItalic.ttf", "BOD_CI.TTF", "georgiai.ttf", "DejaVuSerif-Italic.ttf"],
+    "didone": ["PlayfairDisplay-Bold.ttf", "Gloock-Regular.ttf", "BOD_B.TTF", "georgiab.ttf", "DejaVuSerif-Bold.ttf"],
+    "didone_italic": ["PlayfairDisplay-BoldItalic.ttf", "BOD_BI.TTF", "georgiaz.ttf"],
+    "wide_heavy": ["ClashDisplay-Semibold.otf", "Syne-ExtraBold.ttf", "Unbounded-Bold.ttf", "Montserrat-ExtraBold.otf", "Montserrat-ExtraBold.ttf", "Montserrat-Bold.otf", "ariblk.ttf"],
+    "condensed_caps": ["BebasNeue-Regular.otf", "BebasNeue-Regular.ttf", "anton.ttf", "Anton-Regular.ttf", "ArialNovaCond-Bold.ttf", "impact.ttf"],
+    "cond_bold": ["RobotoCondensed-Bold.ttf", "Roboto-BoldCondensed.ttf", "ArialNovaCond-Bold.ttf", "ARIALNB.TTF"],
+    "light": ["Inter-Light.ttf", "Poppins-Light.ttf", "Montserrat-Light.ttf", "segoeuil.ttf", "arial.ttf", "DejaVuSans.ttf"],
+    "regular": ["Inter-Regular.ttf", "Poppins-Regular.ttf", "NHaasGroteskTXPro-Rg.ttf", "segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"],
+    "medium": ["Inter-Medium.ttf", "Poppins-Medium.ttf", "Montserrat-Medium.otf", "seguisb.ttf", "arial.ttf"],
+    "bold": ["Inter-SemiBold.ttf", "Poppins-SemiBold.ttf", "Montserrat-SemiBold.otf", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"],
+    "black": ["Inter-Black.ttf", "Poppins-Black.ttf", "Montserrat-Black.otf", "ariblk.ttf"],
+    "mono": ["JetBrainsMono-Regular.ttf", "SpaceMono-Regular.ttf", "consola.ttf", "cour.ttf", "DejaVuSansMono.ttf"],
+    "script": ["GreatVibes-Regular.ttf", "BRUSHSCI.TTF"]
+  },
+  "presets": {
+    "lilac-grotesk": {
+      "_ref": "v06 Grace Beverley - lilac wide grotesk, violet boxes on off-white",
+      "accent": "#C8A6F7", "accent2": "#7A3CF0", "extra": "#D9C2F7",
+      "paper": "#F4F3F6", "ink": "#17151C", "muted": "#6E6A78",
+      "pill_bg": "#EFE6FD", "type_bg": "#2A1F45",
+      "emph_font": "wide_heavy", "emph_size": 124, "emph_case": "asis", "emph_anim": "blur",
+      "small_font": "light", "caps_font": "medium", "glow": 0.32, "leadin": "small",
+      "name_style": "light", "ghost_font": "didone"
+    },
+    "lavender-serif": {
+      "_ref": "v05 Vanessa Lau - small sans + huge lavender condensed serif italic",
+      "accent": "#C9C3F5", "accent2": "#5B4FD6", "extra": "#E4E0FF",
+      "paper": "#F3F0EA", "ink": "#1C1C22", "muted": "#77737F",
+      "pill_bg": "#EEEAFE", "type_bg": "#24304A",
+      "emph_font": "serif_italic", "emph_size": 168, "emph_case": "asis", "emph_anim": "letters",
+      "small_font": "medium", "caps_font": "medium", "glow": 0.35, "leadin": "small",
+      "name_style": "glass", "ghost_font": "serif_italic"
+    },
+    "lime-editorial": {
+      "_ref": "v11 Marina Mogilko - tiny spread caps + lime serif italic, name titles",
+      "accent": "#DDF77E", "accent2": "#7FA51F", "extra": "#EEFBC2",
+      "paper": "#F2F1EC", "ink": "#111111", "muted": "#6B6B6B",
+      "pill_bg": "#F1FAD0", "type_bg": "#111111",
+      "emph_font": "serif_italic", "emph_size": 172, "emph_case": "lower", "emph_anim": "letters",
+      "small_font": "regular", "caps_font": "medium", "glow": 0.4, "leadin": "caps",
+      "name_style": "title", "ghost_font": "serif_italic"
+    },
+    "golden-wide": {
+      "_ref": "v10 Maria Wendt - golden gradient heavy wide sans",
+      "accent": "#F6D23A", "accent_grad": "#FFF2A8", "accent2": "#E0A800", "extra": "#FFF2A8",
+      "paper": "#F2F0EB", "ink": "#2B2B2B", "muted": "#77746C",
+      "pill_bg": "#FFF6CC", "type_bg": "#2B2B2B",
+      "emph_font": "wide_heavy", "emph_size": 124, "emph_case": "lower", "emph_anim": "blur",
+      "small_font": "light", "caps_font": "medium", "glow": 0.35, "leadin": "small",
+      "name_style": "glass", "ghost_font": "didone"
+    },
+    "coral-pill": {
+      "_ref": "v07 Sarah Perl - all-caps neo-grotesk, coral text in cream pills, editorial header",
+      "accent": "#F6E9DC", "accent2": "#E5533A", "extra": "#F6D5CB",
+      "paper": "#F7F3EF", "ink": "#1E1E1E", "muted": "#8A817C",
+      "pill_bg": "#F6E9DC", "type_bg": "#E5533A",
+      "emph_font": "bold", "emph_size": 64, "emph_case": "upper", "emph_anim": "blur", "emph_as": "pill",
+      "small_font": "medium", "small_size": 44, "caps_font": "medium", "glow": 0.0, "leadin": "small",
+      "all_caps": true, "name_style": "header", "ghost_font": "didone"
+    },
+    "tux-gold": {
+      "_ref": "PID reels - gold caps in black pills over high-key black & white footage (black tux, white backdrop, gold watch)",
+      "accent": "#F2C14E", "accent2": "#F2C14E", "extra": "#FFE3A0",
+      "paper": "#F7F3EA", "ink": "#111111", "muted": "#857D6E",
+      "pill_bg": "#111111", "type_bg": "#111111",
+      "emph_font": "bold", "emph_size": 64, "emph_case": "upper", "emph_anim": "blur", "emph_as": "pill",
+      "small_font": "medium", "small_size": 44, "caps_font": "medium", "glow": 0.0, "leadin": "small",
+      "all_caps": true, "name_style": "header", "ghost_font": "didone"
+    },
+    "pink-label": {
+      "_ref": "v08 - label-maker strips: navy + pink boxes, typewriter lines",
+      "accent": "#FFFFFF", "accent2": "#E8407F", "extra": "#F3EEE6",
+      "paper": "#EDEDED", "ink": "#223241", "muted": "#7C8794",
+      "pill_bg": "#F3EEE6", "type_bg": "#223241",
+      "emph_font": "cond_bold", "emph_size": 76, "emph_case": "upper", "emph_anim": "blur",
+      "small_font": "regular", "caps_font": "medium", "glow": 0.0, "leadin": "small",
+      "text_mode": "labels", "name_style": "solid", "ghost_font": "didone"
+    },
+    "espresso-didone": {
+      "_ref": "v09 Louise Taylor - warm cream Didone serif, espresso boxes, title card",
+      "accent": "#F3E6D6", "accent2": "#4B2420", "extra": "#9C3B4A",
+      "paper": "#EFE5D8", "ink": "#2A1714", "muted": "#8B7466",
+      "pill_bg": "#F3E6D6", "type_bg": "#4B2420",
+      "emph_font": "didone", "emph_size": 138, "emph_case": "asis", "emph_anim": "blur",
+      "small_font": "regular", "caps_font": "medium", "glow": 0.22, "leadin": "small",
+      "name_style": "light", "ghost_font": "didone"
+    },
+    "mint-mono": {
+      "_ref": "v01 Shelby Sapp - huge light sans, mint money, B&W B-roll",
+      "accent": "#BFE8C4", "accent2": "#3E9B5A", "extra": "#DFF5E2",
+      "paper": "#EDEDED", "ink": "#111111", "muted": "#707070",
+      "pill_bg": "#E3F6E6", "type_bg": "#111111",
+      "emph_font": "light", "emph_size": 176, "emph_case": "lower", "emph_anim": "blur",
+      "small_font": "regular", "caps_font": "medium", "glow": 0.3, "leadin": "caps",
+      "name_style": "solid", "ghost_font": "didone"
+    },
+    "amber-night": {
+      "_ref": "v02/v03 - cream/amber glowing condensed caps on warm dark",
+      "accent": "#F5D9A0", "accent2": "#F5A524", "extra": "#B9C3FF",
+      "paper": "#0E0D0C", "ink": "#FFFFFF", "muted": "#A8A39A",
+      "pill_bg": "#2A2418", "type_bg": "#1A1A1A",
+      "emph_font": "condensed_caps", "emph_size": 190, "emph_case": "upper", "emph_anim": "blur",
+      "small_font": "regular", "caps_font": "medium", "glow": 0.5, "leadin": "caps",
+      "name_style": "glass", "ghost_font": "didone"
+    }
+  }
+}

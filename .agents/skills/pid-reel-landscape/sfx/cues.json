@@ -1,0 +1,28 @@
+{
+  "fps": 24,
+  "note": "Sound-effect cues of the reference edit. t = onset seconds in the reference audio; frame = visual event it lands on. Clips cut from these are reference only (the other editor's audio): the template ships cues, not their sounds.",
+  "cues": [
+    {"id": "01_open_riser",       "t": 0.05,  "dur": 0.60, "frame": 0,   "event": "opening defocus + box"},
+    {"id": "02_silhouette_hit_a", "t": 0.38,  "dur": 0.20, "frame": 10,  "event": "silhouette flash"},
+    {"id": "03_silhouette_hit_b", "t": 0.57,  "dur": 0.35, "frame": 13,  "event": "silhouette flash"},
+    {"id": "04_whoosh_to_photos", "t": 3.50,  "dur": 0.55, "frame": 89,  "event": "exposure flash cut to B&W photos"},
+    {"id": "05_flash_aliens",     "t": 4.05,  "dur": 0.40, "frame": 101, "event": "flash cut 'aliens'"},
+    {"id": "06_flash_ufos",       "t": 4.77,  "dur": 0.45, "frame": 122, "event": "whoosh + flash cut 'UFOs'"},
+    {"id": "07_collage_impact",   "t": 5.86,  "dur": 0.60, "frame": 141, "event": "newspaper collage slams in"},
+    {"id": "08_panel_tick",       "t": 6.69,  "dur": 0.25, "frame": 161, "event": "word 'like' box"},
+    {"id": "09_myself_hit",       "t": 7.05,  "dur": 0.35, "frame": 169, "event": "orange 'myself' box"},
+    {"id": "10_negative_strobe",  "t": 7.18,  "dur": 0.45, "frame": 176, "event": "negative strobe"},
+    {"id": "11_cia_hit",          "t": 9.10,  "dur": 0.45, "frame": 220, "event": "orange 'CIA'"},
+    {"id": "12_whoosh_to_frames", "t": 10.15, "dur": 0.50, "frame": 248, "event": "cut to framed zoom-blur photos"},
+    {"id": "13_flash_aerial",     "t": 11.95, "dur": 0.45, "frame": 288, "event": "exposure flash to aerial"},
+    {"id": "14_blockwipe_hit",    "t": 13.30, "dur": 0.30, "frame": 320, "event": "black frame before block wipe"},
+    {"id": "15_blockwipe_tick",   "t": 13.55, "dur": 0.35, "frame": 325, "event": "block wipe cells"},
+    {"id": "16_negative_1950s",   "t": 14.27, "dur": 0.50, "frame": 345, "event": "negative flash + '1950s'"},
+    {"id": "17_burn_whoosh_a",    "t": 15.31, "dur": 0.55, "frame": 366, "event": "light-leak burn into S14"},
+    {"id": "18_paper_article",    "t": 17.38, "dur": 0.40, "frame": 418, "event": "article card / torn paper"},
+    {"id": "19_burn_whoosh_b",    "t": 18.93, "dur": 0.75, "frame": 463, "event": "light-leak burn inside S16"},
+    {"id": "20_aerial_hit",       "t": 22.80, "dur": 0.40, "frame": 548, "event": "'Aerial' behind head"},
+    {"id": "21_recon_impact",     "t": 23.30, "dur": 0.60, "frame": 560, "event": "'Reconnaissance' behind head"},
+    {"id": "22_endcard_impact",   "t": 26.54, "dur": 4.25, "frame": 638, "event": "end card on + glitch, long tail"}
+  ]
+}

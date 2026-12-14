@@ -1,0 +1,130 @@
+{
+  "notes": "The user's sound-effect folder. scripts/sfx.py re-scans it on every run, so added, renamed or deleted files are picked up automatically. Each transition role lists files in order of preference; the first one present in the folder is used. Accents are optional sounds on spoken words, chosen per reel.",
+  "folder": "E:\\My Edits For Skills\\Sound Effects",
+  "under_voice_db": {
+    "peak": 18,
+    "mean": 14
+  },
+  "transitions": {
+    "slide": [
+      "Zip.mp3",
+      "long Whoosh.mp3"
+    ],
+    "slide_design": [
+      "Paper.mp3",
+      "Zip.mp3"
+    ],
+    "morph": [
+      "Zip.mp3",
+      "long Whoosh.mp3"
+    ],
+    "zoom": [
+      "long Whoosh.mp3",
+      "Zip.mp3"
+    ],
+    "zoom-soft": [],
+    "defocus": []
+  },
+  "accents": {
+    "money": {
+      "file": "Money withdrawal.mp3",
+      "use": "money, pay, salary, price, profit"
+    },
+    "pop": {
+      "file": "Pop.mp3",
+      "use": "an object or word appears"
+    },
+    "pop2": {
+      "file": "Pop 2.mp3",
+      "use": "a title word lands, a big reveal of one item"
+    },
+    "drop": {
+      "file": "Drop.mp3",
+      "use": "something falls, is thrown away or dropped"
+    },
+    "message": {
+      "file": "Message.mp3",
+      "use": "a call, text, notification, contacting someone"
+    },
+    "digital": {
+      "file": "Digital.mp3",
+      "use": "a number counting up, rankings, stats"
+    },
+    "click": {
+      "file": "Mouse click.mp3",
+      "use": "submit, select, sign, tick a box"
+    },
+    "snap": {
+      "file": "snap.mp3",
+      "use": "an instant decision, 'just like that'"
+    },
+    "camera": {
+      "file": "Camera.mp3",
+      "use": "a photo, a snapshot, being seen"
+    },
+    "typing": {
+      "file": "Keyboard typing.mp3",
+      "use": "writing, typing, emails, work at a desk"
+    },
+    "data": {
+      "file": "Data.mp3",
+      "use": "data, charts, analysis, tech"
+    },
+    "glitch": {
+      "file": "Glitch.mp3",
+      "use": "an error, a twist, something breaking (pairs with the glitch accent)"
+    },
+    "wrong": {
+      "file": "Wrong.mp3",
+      "use": "a mistake, 'no', a myth being busted"
+    },
+    "beep": {
+      "file": "beep.mp3",
+      "use": "an alarm, a warning, a censor"
+    },
+    "bells": {
+      "file": "bells.mp3",
+      "use": "success, celebration, a win"
+    },
+    "break": {
+      "file": "Break.mp3",
+      "use": "a pause, a break, stopping"
+    },
+    "glass": {
+      "file": "Glass brak.mp3",
+      "use": "something shattering, a broken promise"
+    },
+    "clock": {
+      "file": "Clock.mp3",
+      "use": "time, deadlines, waiting"
+    },
+    "charging": {
+      "file": "Charging.mp3",
+      "use": "energy, growth, levelling up"
+    },
+    "pc_on": {
+      "file": "PC on.mp3",
+      "use": "starting, switching on, a new beginning"
+    },
+    "hat": {
+      "file": "Hat.mp3",
+      "use": "a soft swell under a reveal"
+    },
+    "paper_tear": {
+      "file": "Paper Tear.mp3",
+      "use": "ripping up, rejecting, cancelling"
+    },
+    "paper": {
+      "file": "Paper.mp3",
+      "use": "documents, letters, a page turn"
+    },
+    "zip": {
+      "file": "Zip.mp3",
+      "use": "something fast, a quick move"
+    },
+    "whoosh_long": {
+      "file": "long Whoosh.mp3",
+      "use": "a big move or reveal"
+    }
+  }
+}

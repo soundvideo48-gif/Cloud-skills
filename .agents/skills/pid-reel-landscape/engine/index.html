@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Storytelling edit engine</title>
+<style>
+@font-face{font-family:"Heathergreen";src:url("../fonts/Heathergreen.otf")}
+@font-face{font-family:"InstrumentSerifItalic";src:url("../fonts/InstrumentSerif-Italic.ttf")}
+@font-face{font-family:"InterSemiBold";src:url("../fonts/Inter-SemiBold.ttf")}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style></head>
+<body><canvas id="c"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<script>
+// ?timeline=<file.js> picks the edit (default timeline.js, the reference clone)
+document.write('<script src="' + (new URLSearchParams(location.search).get("timeline") || "timeline.js") + '"><\/script>');
+</script>
+<script>
+// Seekable engine for the documentary "storytelling" edit style.
+// URL params: from=<s> to=<s> plates=<dir of NNNN.jpg plates> mattes=<dir of NNNN.png> timeline=<js> scale=<k>
+// scale: canvases render at k x 1276x718 (1.5047 = 1920x1080); layers keep working in 1276x718 units.
+// window.__start() starts the virtual clock; window.__seek(frame) draws one frame (for previews).
+const Q = new URLSearchParams(location.search), TL = window.TIMELINE, FPS = TL.fps;
+// TL.size [LW, LH]: logical canvas (default 1276x718 landscape; [718, 1276] = vertical 9:16). TL.plate [x, y, w, h]: where the
+// 16:9 footage plates and mattes sit on that canvas (default: fill it), e.g. scaled up and shifted to frame the speaker in 9:16.
+const [LW, LH] = TL.size || [1276, 718], PR = TL.plate || [0, 0, LW, LH];
+const K = parseFloat(Q.get("scale") || "1"), CW = Math.round(LW * K), CH = Math.round(LH * K);
+{ // resolution independence: every 2D context starts with a K transform; drawImage(img, x, y) draws in 1276-unit space
+  const P = CanvasRenderingContext2D.prototype, di = P.drawImage, st = P.setTransform, gc = HTMLCanvasElement.prototype.getContext;
+  P.setTransform = function (a, b, c, d, e, f) { return arguments.length === 6 && a === 1 && b === 0 && c === 0 && d === 1 && e === 0 && f === 0 ? st.call(this, K, 0, 0, K, 0, 0) : st.apply(this, arguments); };
+  P.drawImage = function (im, ...a) {
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    if (a.length === 2) {
+      // canvases are CW x CH device pixels; full-frame 16:9 images (plates, mattes) fill the frame; other images use natural size in 1276 units
+      const frame = im instanceof HTMLCanvasElement || (w >= 1276 && Math.abs(w / h - 1276 / 718) < 0.01);
+      if (im instanceof HTMLCanvasElement) return di.call(this, im, a[0], a[1], LW, LH);
+      return frame ? di.call(this, im, a[0] + PR[0], a[1] + PR[1], PR[2], PR[3]) : di.call(this, im, a[0], a[1], w, h);
+    }
+    if (a.length === 8 && im instanceof HTMLCanvasElement) return di.call(this, im, a[0] * K, a[1] * K, a[2] * K, a[3] * K, a[4], a[5], a[6], a[7]);
+    return di.call(this, im, ...a);
+  };
+  HTMLCanvasElement.prototype.getContext = function (t, o) { const c = gc.call(this, t, o); if (t === "2d" && !c.__k) { c.__k = 1; st.call(c, K, 0, 0, K, 0, 0); } return c; };
+}
+const cv = document.getElementById("c"); cv.width = CW; cv.height = CH; let ctx = cv.getContext("2d"); const mainCtx = ctx;
+const F0 = Math.round(parseFloat(Q.get("from") || "0") * FPS);
+const F1 = Q.get("to") ? Math.round(parseFloat(Q.get("to")) * FPS) : TL.frames - 1;
+const PL = Q.get("plates"), plates = {}, MT = Q.get("mattes"), mattes = {};
+let ready = Promise.resolve();
+if (PL) {
+  const jobs = [];
+  for (let n = F0; n <= Math.min(F1 + 2, TL.frames - 1); n++) {
+    const im = new Image(); im.src = `${PL}/${String(n + 1).padStart(4, "0")}.jpg`; plates[n] = im;
+    jobs.push(im.decode().catch(() => {}));
+    if (MT) { const m = new Image(); m.src = `${MT}/${String(n + 1).padStart(4, "0")}.png`; mattes[n] = m; jobs.push(m.decode().catch(() => {})); }
+  }
+  ready = Promise.all(jobs);
+}
+// layer images (paper textures, logos): paths relative to ?assets= (default: <plates>/../assets)
+const AS = Q.get("assets") || (PL ? PL + "/../assets" : "assets"), IMG = {};
+for (const L of TL.layers) for (const src of [L.top, L.bottom, L.img, ...(L.items || []).map(it => it.img)]) if (typeof src === "string" && !IMG[src]) {
+  if (L.from > F1 + 2 || L.to < F0) continue;                 // only the images this capture window needs
+  const im = new Image(); im.src = `${AS}/${src}`; IMG[src] = im; ready = ready.then(() => im.decode().catch(() => {}));
+}
+const fontsReady = Promise.all([document.fonts.load('134px "Heathergreen"'), document.fonts.load('40px "InstrumentSerifItalic"'), document.fonts.load('51px "InterSemiBold"')]);
+
+// ---------------------------------------------------------------- layers
+const FONTS = { cond: "Heathergreen", serif: "InstrumentSerifItalic", sans: "InterSemiBold" };
+// person matte for text behind the subject: from the plate (dark studio background) or a matte image sequence
+const mcv = document.createElement("canvas"); mcv.width = CW; mcv.height = CH;
+const mctx = mcv.getContext("2d");
+const tcv = document.createElement("canvas"); tcv.width = CW; tcv.height = CH;
+const tctx = tcv.getContext("2d");
+let matteFrame = -1;
+function lumaFilter(lo, hi) {   // alpha = (luma - lo) / (hi - lo), via an SVG colour-matrix filter (no pixel reads: file:// taints)
+  const id = `m${lo}_${hi}`;
+  if (!document.getElementById(id)) {
+    const k = 255 / (hi - lo), o = -lo / (hi - lo);
+    document.getElementById("defs").insertAdjacentHTML("beforeend",
+      `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${.299 * k} ${.587 * k} ${.114 * k} 0 ${o}"/></filter>`);
+  }
+  return id;
+}
+// person matte for frame n: a matte image (white = person) when given, else the plate's luma ramp [lo, hi]
+function matte(n, lo, hi) {
+  const mi = mattes[n], useImg = !!(mi && mi.naturalWidth);
+  const id = useImg ? lumaFilter(0, 255) : lumaFilter(lo, hi), key = n + id;
+  if (matteFrame === key) return mcv;
+  const src = useImg ? mi : plates[n]; mctx.clearRect(0, 0, LW, LH);
+  if (src && src.naturalWidth) { mctx.filter = `url(#${id})`; mctx.drawImage(src, 0, 0); mctx.filter = "none"; }
+  matteFrame = key; return mcv;
+}
+// glowing white flash box: sharp core + two gaussian glows, screened over the picture
+const gcv = document.createElement("canvas"); gcv.width = CW; gcv.height = CH; const gctx = gcv.getContext("2d");
+function flashBox(x, y, w, h, glow) {
+  const [a1, s1, a2, s2] = glow || [1.0, 12, 0.69, 33];
+  gctx.clearRect(0, 0, LW, LH);
+  for (const [a, s] of [[a1, s1], [a2, s2]]) {
+    gctx.filter = `blur(${s * K}px)`; gctx.globalAlpha = Math.min(1, a); gctx.fillStyle = "#fff"; gctx.fillRect(x, y, w, h);
+  }
+  gctx.filter = "none"; gctx.globalAlpha = 1;
+  ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.drawImage(gcv, 0, 0); ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h);
+}
+// default burn clip (6 frames), fitted to the reference's light leak
+const BURN = [[0.569, 0.0, 0.0, 167.989, -7.119, 43.459, 79.979, 1.487, 0.268, 0.26, 11.327, -7.814, 79.714, 174.358], [1.5, 1.2, 0.831, 210.828, 97.288, 401.561, 142.658, 1.5, 0.609, 0.366, 778.252, 75.211, 247.897, 124.733], [1.077, 1.016, 1.038, 2099.948, 38.935, 2133.353, 69.566, 1.5, 0.732, 0.0, 1897.311, -11.926, 1248.906, 174.101], [1.5, 0.742, 0.539, -27.169, 564.414, 405.789, 140.039, 1.5, 0.693, 0.559, 568.283, 721.132, 573.587, 109.952], [1.391, 0.894, 0.565, 717.865, 142.046, 393.154, 129.491, 1.5, 1.296, 0.883, 847.341, 573.632, 692.596, 317.982], [0.971, 1.05, 0.815, 1184.647, 461.965, 183.508, 2352.633, 0.724, 0.31, 0.145, 883.507, 415.322, 95.374, 757.094]];
+const LAYERS = {
+  // exposure flash on a cut: the first frame of the new shot blown out (gain, offset, blur)
+  flashcut(L, n) {
+    if (!L.frames.includes(n)) return;
+    const p = plates[n]; if (!(p && p.naturalWidth)) return;
+    const [g, o, s] = L.params || [2, 30, 24];
+    ctx.save(); ctx.filter = `blur(${s * K}px) brightness(${g})`; ctx.drawImage(p, 0, 0); ctx.filter = "none";
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgb(${o},${o},${o})`; ctx.fillRect(0, 0, LW, LH); ctx.restore();
+  },
+  // whole-frame negative on the listed frames (put it last)
+  invert(L, n) {
+    if (L.black && L.black.includes(n)) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, LW, LH); return; }
+    if (!L.frames.includes(n)) return;
+    tctx.clearRect(0, 0, LW, LH); tctx.drawImage(cv, 0, 0);
+    ctx.save(); ctx.filter = "invert(1)"; ctx.drawImage(tcv, 0, 0); ctx.restore();
+  },
+  // grid wipe: cells (row-major) black until their frame, then one frame white, one frame white at L.half, then clear
+  blockwipe(L, n) {
+    const third = (T, g) => [[0, Math.round(T / 3) - g], [Math.round(T / 3), Math.round(T / 3) - g], [Math.round(2 * T / 3), T - Math.round(2 * T / 3)]];
+    const xs = L.xs || (LW === 1276 ? [[0, 425], [426, 424], [851, 425]] : third(LW, 1)), ys = L.ys || (LH === 718 ? [[0, 237], [242, 234], [481, 237]] : third(LH, 4));
+    ctx.save(); let i = 0;
+    for (const [y, h] of ys) for (const [x, w] of xs) {
+      const s = L.start + i++;
+      if (n < s) { ctx.fillStyle = "#000"; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); }
+      else if (n === s) { ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h); }
+      else if (n === s + 1) { ctx.fillStyle = `rgba(255,255,255,${L.half ?? 0.49})`; ctx.fillRect(x, y, w, h); }
+    }
+    ctx.restore();
+  },
+  // light-leak burn: per clip frame up to two gaussian blobs [r, g, b, cx, cy, sx, sy] (colour can exceed 1), screened over the frame
+  burn(L, n) {
+    const k = n - L.start; if (L.skip && L.skip.includes(k)) return; const key = (L.keys || BURN)[k]; if (!key) return;
+    gctx.setTransform(1, 0, 0, 1, 0, 0); gctx.globalCompositeOperation = "source-over"; gctx.filter = "none"; gctx.globalAlpha = 1;
+    gctx.fillStyle = "#000"; gctx.fillRect(0, 0, LW, LH); gctx.globalCompositeOperation = "lighter"; gctx.scale(LW / 1276, LH / 718);   // keys are in 1276x718 units
+    for (let b = 0; b < key.length; b += 7) {
+      const [r, g, bl, cx, cy, sx, sy] = key.slice(b, b + 7), gr = gctx.createRadialGradient(0, 0, 0, 0, 0, 3);
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12, e = Math.exp(-0.5 * (3 * t) ** 2), c = v => Math.min(255, Math.round(v * e * 255));
+        gr.addColorStop(t, `rgb(${c(r)},${c(g)},${c(bl)})`);
+      }
+      gctx.save(); gctx.translate(cx, cy); gctx.scale(Math.max(sx, 20), Math.max(sy, 20)); gctx.fillStyle = gr; gctx.fillRect(-3, -3, 6, 6); gctx.restore();
+    }
+    gctx.globalCompositeOperation = "source-over";
+    ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.drawImage(gcv, 0, 0); ctx.restore();
+  },
+  // torn paper: a top and a bottom texture (RGBA) slide in; dy per frame from L.keys {frame: [dyTop, dyBottom]}, held after the last key
+  paper(L, n) {
+    const ks = Object.keys(L.keys).map(Number).sort((a, b) => a - b); let k = ks[0];
+    for (const f of ks) if (f <= n) k = f; if (n < ks[0]) return;
+    const [dt, db] = L.keys[k];
+    if (IMG[L.top]?.naturalWidth) ctx.drawImage(IMG[L.top], 0, dt);
+    if (IMG[L.bottom]?.naturalWidth) ctx.drawImage(IMG[L.bottom], 0, db);
+  },
+  // end card: centred lines; on L.glitch frames the block is cut into horizontal slices displaced at random (seeded by frame)
+  endcard(L, n) {
+    tctx.clearRect(0, 0, LW, LH); tctx.save(); tctx.fillStyle = L.color || "#fff"; tctx.textAlign = "center"; tctx.textBaseline = "alphabetic";
+    for (const ln of L.lines) {
+      tctx.font = `${ln.size}px "${FONTS[ln.font || "sans"]}"`; tctx.letterSpacing = `${(ln.tracking ?? -0.035) * ln.size}px`;
+      tctx.fillText(ln.t, L.x ?? LW / 2, ln.base);
+    }
+    tctx.restore();
+    if (!(L.glitch && L.glitch.includes(n))) { ctx.drawImage(tcv, 0, 0); return; }
+    let seed = ((L.same && L.same[n]) || n) * 9301 + 49297; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const [y0, y1] = L.band || [300, 440];
+    if (rnd() < 0.5) { ctx.save(); ctx.globalAlpha = 0.85; ctx.drawImage(tcv, Math.round((rnd() - 0.5) * 30), Math.round((rnd() - 0.3) * 50)); ctx.restore(); }
+    for (let y = y0; y < y1;) {
+      const h = 4 + Math.floor(rnd() * 18), dx = rnd() < 0.55 ? Math.round((rnd() - 0.4) * 90) : 0, dy = rnd() < 0.2 ? Math.round((rnd() - 0.5) * 40) : 0;
+      ctx.drawImage(tcv, 0, y, LW, h, dx, y + dy, LW, h); y += h;
+    }
+  },
+  // fade to black: linear from L.start to L.end, then black (end card sits on top)
+  // B-roll photo. mode full: cover the frame, B&W, slow push-in (zoom [a, b] over the layer).
+  //   framed: blurred dim copy behind a framed print (border, shadow), zoom-blur on entry.
+  //   collage: items [{img, rect [x, y, w, h], rot, f}] slam in one by one on a dark ground.
+  //   torn: full photo + procedural torn orange paper sliding in from top and bottom (ease-out over 9 frames).
+  // flash: [frames] -> those frames blown out (exposure flash on the cut). bw: 1 (default) grayscale.
+  photo(L, n) {
+    const t = (n - L.from) / Math.max(1, L.to - L.from), z = L.zoom || [1.0, 1.08], s = z[0] + (z[1] - z[0]) * t;
+    const tone = (L.bw ?? 1) ? "grayscale(1) contrast(1.15) " : "";
+    const cover = (im, x, y, w, h, sc, extra) => {
+      const iw = im.naturalWidth, ih = im.naturalHeight, r = Math.max(w / iw, h / ih) * sc, dw = iw * r, dh = ih * r;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = tone + (extra || "");
+      ctx.drawImage(im, 0, 0, iw, ih, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
+    };
+    ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, LW, LH);
+    if (L.mode === "collage") {
+      for (const it of L.items) {
+        const im = IMG[it.img]; if (!im?.naturalWidth || n < it.f) continue;
+        const k = Math.min(1, (n - it.f + 1) / 3), sc = 1.25 - 0.25 * (1 - Math.pow(1 - k, 3)), [x, y, w, h] = it.rect;
+        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((it.rot || 0) * Math.PI / 180); ctx.scale(sc, sc);
+        ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 18 * K; ctx.fillStyle = "#e9e6df"; ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16); ctx.restore();
+        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((it.rot || 0) * Math.PI / 180); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
+        cover(im, 0, 0, w, h, 1); ctx.restore();
+      }
+    } else {
+      const im = IMG[L.img]; if (!im?.naturalWidth) return;
+      if (L.mode === "framed") {
+        cover(im, 0, 0, LW, LH, 1.1, `blur(${18 * K}px) brightness(.45)`);
+        const fr = L.frame || [250, 95, 776, 528], [x, y, w, h] = fr, e = Math.max(0, 1 - (n - L.from) / 4);
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 30 * K; ctx.shadowOffsetY = 10; ctx.fillStyle = "#d9d6cf"; ctx.fillRect(x - 14, y - 14, w + 28, h + 28); ctx.restore();
+        cover(im, x, y, w, h, s, e > 0 ? `blur(${6 * e * K}px)` : "");
+        if (e > 0) { ctx.save(); ctx.globalAlpha = 0.35 * e; for (let i = 1; i <= 3; i++) cover(im, x, y, w, h, s * (1 + 0.04 * i * e), ""); ctx.restore(); }
+      } else cover(im, 0, 0, LW, LH, s, L.dim ? `brightness(${L.dim})` : "");
+      if (L.mode === "torn") {
+        const k = Math.min(1, (n - L.from) / 9), ease = 1 - Math.pow(1 - k, 3);
+        let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+        const band = (y0, dir) => {
+          ctx.save(); ctx.beginPath(); ctx.moveTo(0, dir < 0 ? -10 : LH + 10);
+          for (let x = 0; x <= LW + 14; x += 14) ctx.lineTo(x, y0 + (rnd() - 0.5) * 16 + Math.sin(x / 90) * 6);
+          ctx.lineTo(LW + 14, dir < 0 ? -10 : LH + 10); ctx.closePath();
+          ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10 * K; ctx.fillStyle = "#f2efe8"; ctx.fill();
+          ctx.shadowBlur = 0; ctx.translate(0, -dir * 7); ctx.fillStyle = "rgb(226,92,28)"; ctx.fill(); ctx.restore();
+        };
+        band(-60 + (LH > LW ? 260 : 200) * ease, -1); band(LH + 60 - (LH > LW ? 280 : 220) * ease, 1);
+      }
+    }
+    if (L.flash && L.flash.includes(n)) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(0, 0, LW, LH); ctx.restore(); }
+  },
+  fadeblack(L, n) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, (n - L.start) / (L.end - L.start)))})`; ctx.fillRect(0, 0, LW, LH); ctx.restore(); },
+  // flat colour box (e.g. the orange highlight behind a payload word)
+  rect(L, n) { if (L.frames && !L.frames.includes(n)) return; ctx.save(); ctx.fillStyle = L.color; ctx.fillRect(...L.rect); ctx.restore(); },
+  // the subject turns into a flat white silhouette on the listed frames (matte filled white)
+  silhouette(L, n) {
+    if (!L.frames.includes(n)) return;
+    tctx.clearRect(0, 0, LW, LH); tctx.fillStyle = "#fff"; tctx.fillRect(0, 0, LW, LH);
+    tctx.globalCompositeOperation = "destination-in"; tctx.drawImage(matte(n, ...(L.matte || [3, 12])), 0, 0);
+    tctx.globalCompositeOperation = "source-over"; ctx.drawImage(tcv, 0, 0);
+  },
+  // words that pop on (hard cut) one by one, laid out in lines; "until" takes a word off
+  // per word: w, f (first frame), until, line, x, size, sx, base (absolute baseline override)
+  // layer: behind (person in front, matte from plate luma [lo, hi]), fade [a, b] (opacity 1 -> 0)
+  words(L, n) {
+    if (L.behind) {
+      const c = ctx; tctx.clearRect(0, 0, LW, LH);
+      ctx = tctx; try { LAYERS.words({ ...L, behind: false }, n); } finally { ctx = c; }
+      tctx.globalCompositeOperation = "destination-out"; tctx.drawImage(matte(n, ...(L.matte || [14, 34])), 0, 0);
+      tctx.globalCompositeOperation = "source-over"; ctx.drawImage(tcv, 0, 0);
+      if (L.stroke) LAYERS.words({ ...L, behind: false, strokeOnly: true, flash: 0, words: L.words.map(w => ({ ...w, box: null })) }, n);  // outline stays on top of the subject
+      return;
+    }
+    ctx.save();
+    if (L.fade && n > L.fade[0]) ctx.globalAlpha = Math.max(0, 1 - (n - L.fade[0]) / (L.fade[1] - L.fade[0]));
+    ctx.fillStyle = L.color || "#fff";
+    ctx.font = `${L.size}px "${FONTS[L.font]}"`;
+    ctx.letterSpacing = `${L.tracking || 0}px`;
+    ctx.textBaseline = "alphabetic";
+    const lines = {};
+    for (const w of L.words) {
+      // flash box on frames boxf (default the 2 frames before the word), at box [x, y, w, h] (default: ink box + 2 px)
+      const bf = w.boxf || (L.flash ? [w.f - L.flash, w.f - 1] : null);
+      if (bf && n >= bf[0] && n <= bf[1] && w.box) {
+        ctx.save();
+        if (L.boxColor) { ctx.fillStyle = L.boxColor; ctx.fillRect(...w.box); } else flashBox(...w.box, L.glow);
+        ctx.restore();
+      }
+      if (n < w.f || (w.until != null && n > w.until) || (w.hide && w.hide.includes(n))) continue;
+      if (L.invert && L.invert.frames.includes(n) && w === L.words.find(v => n >= v.f)) {
+        ctx.save(); ctx.fillStyle = "#fff"; ctx.fillRect(...L.invert.rect); ctx.restore();
+      }
+      const inv = (w.invert && w.invert.frames.includes(n)) || (L.invert && L.invert.frames.includes(n));
+      if (inv) {
+        if (w.invert && w.invert.rect) { ctx.save(); ctx.fillStyle = "#fff"; ctx.fillRect(...w.invert.rect); ctx.restore(); }      // one-frame negative: white plate, black word
+        ctx.save(); ctx.fillStyle = "#000";
+      } else ctx.save();
+      const ln = w.line || 0, x = lines[ln] ?? L.x;
+      const wx = w.x ?? x;
+      const sx = w.sx || L.sx || 1, sy = w.sy || L.sy || 1, size = w.size || L.size;
+      ctx.font = `${size}px "${FONTS[L.font]}"`;
+      ctx.save(); ctx.translate(wx, w.base ?? (L.base + ln * L.lead)); ctx.scale(sx, sy);
+      if (L.strokeOnly) { ctx.strokeStyle = L.color || "#fff"; ctx.lineWidth = L.stroke / sx; ctx.strokeText(w.w, 0, 0); } else ctx.fillText(w.w, 0, 0);
+      ctx.restore();
+      lines[ln] = wx + ctx.measureText(w.w).width * sx + (L.space ?? 12) * sx * size / L.size;
+      ctx.restore();
+    }
+    ctx.restore();
+  },
+};
+
+function draw(n) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+  const p = plates[n]; if (p && p.complete && p.naturalWidth) ctx.drawImage(p, 0, 0);
+  if (PR[1] > 0) {   // footage starts below the top of a tall canvas: melt its top edge into the black band (no visible seam)
+    const g = ctx.createLinearGradient(0, PR[1], 0, PR[1] + 110); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, LW, PR[1]); ctx.fillStyle = g; ctx.fillRect(0, PR[1], LW, 110);
+  }
+  for (const L of TL.layers) if (n >= L.from && n <= L.to) LAYERS[L.type](L, n);
+  camera(n);
+}
+// TL.camera: keys [frame, zoom, focus x, focus y] (logical px), eased between keys; applied to the finished frame
+// (footage + captions together) except while a B-roll photo, the fade or the end card is up.
+let camCv = null;
+function camera(n) {
+  const C = TL.camera; if (!C || !C.length) return;
+  if (TL.layers.some(L => ["photo", "endcard", "fadeblack"].includes(L.type) && n >= L.from && n <= L.to)) return;
+  let i = 0; while (i < C.length - 1 && C[i + 1][0] <= n) i++;
+  const a = C[i], b = C[Math.min(i + 1, C.length - 1)], t = b[0] > a[0] ? Math.min(1, (n - a[0]) / (b[0] - a[0])) : 0, e = t * t * (3 - 2 * t);
+  const z = a[1] + (b[1] - a[1]) * e, fx = a[2] + (b[2] - a[2]) * e, fy = a[3] + (b[3] - a[3]) * e;
+  if (!camCv) { camCv = document.createElement("canvas"); camCv.width = CW; camCv.height = CH; }
+  const g = camCv.getContext("2d"); g.drawImage(cv, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(camCv, fx - LW / 2 / z, fy - LH / 2 / z, LW / z, LH / z, 0, 0, LW, LH);
+}
+
+let t0 = null;
+window.__start = () => { t0 = performance.now(); draw(F0); };
+window.__seek = (n) => draw(n);
+window.__ready = Promise.all([ready, fontsReady]).then(() => draw(F0));
+const loop = () => {
+  if (t0 != null) draw(Math.min(F1, F0 + Math.round((performance.now() - t0) / 1000 * FPS - 0.25)));
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+</script></body></html>
