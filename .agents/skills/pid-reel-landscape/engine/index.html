@@ -178,43 +178,84 @@ const LAYERS = {
   //   torn: full photo + procedural torn orange paper sliding in from top and bottom (ease-out over 9 frames).
   // flash: [frames] -> those frames blown out (exposure flash on the cut). bw: 1 (default) grayscale.
   photo(L, n) {
-    const t = (n - L.from) / Math.max(1, L.to - L.from), z = L.zoom || [1.0, 1.08], s = z[0] + (z[1] - z[0]) * t;
+    const t = (n - L.from) / Math.max(1, L.to - L.from), sm = t * t * (3 - 2 * t);
+    const z = L.zoom || [1.06, 1.18], s = z[0] + (z[1] - z[0]) * sm;
+    const [pdx, pdy] = L.pan || [0, 0];
+    const px = pdx * (sm - 0.5), py = pdy * (sm - 0.5);
     const tone = (L.bw ?? 1) ? "grayscale(1) contrast(1.15) " : "";
-    const cover = (im, x, y, w, h, sc, extra) => {
+    const cover = (im, x, y, w, h, sc, extra, ox = 0, oy = 0) => {
       const iw = im.naturalWidth, ih = im.naturalHeight, r = Math.max(w / iw, h / ih) * sc, dw = iw * r, dh = ih * r;
+      const maxX = Math.max(0, (dw - w) / 2), maxY = Math.max(0, (dh - h) / 2);
+      const cx = Math.max(-maxX, Math.min(maxX, ox)), cy = Math.max(-maxY, Math.min(maxY, oy));
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = tone + (extra || "");
-      ctx.drawImage(im, 0, 0, iw, ih, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
+      ctx.drawImage(im, 0, 0, iw, ih, x + (w - dw) / 2 + cx, y + (h - dh) / 2 + cy, dw, dh); ctx.restore();
     };
     ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, LW, LH);
     if (L.mode === "collage") {
-      for (const it of L.items) {
-        const im = IMG[it.img]; if (!im?.naturalWidth || n < it.f) continue;
-        const k = Math.min(1, (n - it.f + 1) / 3), sc = 1.25 - 0.25 * (1 - Math.pow(1 - k, 3)), [x, y, w, h] = it.rect;
-        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((it.rot || 0) * Math.PI / 180); ctx.scale(sc, sc);
-        ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 18 * K; ctx.fillStyle = "#e9e6df"; ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16); ctx.restore();
-        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((it.rot || 0) * Math.PI / 180); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
-        cover(im, 0, 0, w, h, 1); ctx.restore();
+      // Three distinct Z-depth planes: back (-0.55), mid (+0.45), front (+1.55) so prints visibly glide past each other
+      const depths = [-0.55, 0.45, 1.55], scDepth = [0.45, 1.0, 1.65];
+      for (let idx = 0; idx < L.items.length; idx++) {
+        const it = L.items[idx], im = IMG[it.img]; if (!im?.naturalWidth || n < it.f) continue;
+        const k = Math.min(1, (n - it.f + 1) / 3), slam = 1.25 - 0.25 * (1 - Math.pow(1 - k, 3));
+        const d = depths[idx % depths.length], sd = scDepth[idx % scDepth.length];
+        const sc = slam * (1 + (s - 1) * sd);
+        const ox = px * d, oy = py * d, rot = (it.rot || 0) + (idx - 1) * 2.2 * (sm - 0.5) * (L.pan ? 1 : 0);
+        const [x, y, w, h] = it.rect;
+        ctx.save(); ctx.translate(x + w / 2 + ox, y + h / 2 + oy); ctx.rotate(rot * Math.PI / 180); ctx.scale(sc, sc);
+        ctx.shadowColor = "rgba(0,0,0,.82)"; ctx.shadowBlur = (16 + idx * 10) * K; ctx.shadowOffsetY = 8 + idx * 5;
+        ctx.fillStyle = "#e9e6df"; ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16); ctx.restore();
+        ctx.save(); ctx.translate(x + w / 2 + ox, y + h / 2 + oy); ctx.rotate(rot * Math.PI / 180); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
+        cover(im, 0, 0, w, h, 1.14, "", -ox * 0.45, -oy * 0.45); ctx.restore();
       }
     } else {
       const im = IMG[L.img]; if (!im?.naturalWidth) return;
       if (L.mode === "framed") {
-        cover(im, 0, 0, LW, LH, 1.1, `blur(${18 * K}px) brightness(.45)`);
+        // Plane 1 (Far background): blurred copy panning strongly in opposite direction
+        const dollyDir = z[1] >= z[0] ? 1 : -1;
+        const bgSc = 1.28 - dollyDir * 0.06 * (sm - 0.5);
+        cover(im, 0, 0, LW, LH, bgSc, `blur(${16 * K}px) brightness(.42)`, -px * 1.05, -py * 0.85);
         const fr = L.frame || [250, 95, 776, 528], [x, y, w, h] = fr, e = Math.max(0, 1 - (n - L.from) / 4);
-        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 30 * K; ctx.shadowOffsetY = 10; ctx.fillStyle = "#d9d6cf"; ctx.fillRect(x - 14, y - 14, w + 28, h + 28); ctx.restore();
-        cover(im, x, y, w, h, s, e > 0 ? `blur(${6 * e * K}px)` : "");
-        if (e > 0) { ctx.save(); ctx.globalAlpha = 0.35 * e; for (let i = 1; i <= 3; i++) cover(im, x, y, w, h, s * (1 + 0.04 * i * e), ""); ctx.restore(); }
-      } else cover(im, 0, 0, LW, LH, s, L.dim ? `brightness(${L.dim})` : "");
-      if (L.mode === "torn") {
+        // Plane 2 (Mid-ground): offset translucent ghost backing plate for visible 2.5D separation
+        if (L.pan) {
+          const mSc = 0.98 + (s - 1) * 0.35, mx = px * 0.15, my = py * 0.15;
+          ctx.save(); ctx.translate(x + w / 2 + mx, y + h / 2 + my); ctx.scale(mSc, mSc); ctx.translate(-(x + w / 2), -(y + h / 2));
+          ctx.fillStyle = "rgba(217,214,207,0.16)"; ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+          ctx.fillRect(x - 24, y - 24, w + 48, h + 48); ctx.strokeRect(x - 24, y - 24, w + 48, h + 48); ctx.restore();
+        }
+        // Plane 3 (Foreground): crisp framed print gliding opposite the background + dollying + inner window parallax
+        const fSc = 1 + (s - 1) * 0.72, fx = px * 0.85, fy = py * 0.65, fRot = (L.pan ? (pdx >= 0 ? 1.4 : -1.4) * (sm - 0.5) : 0);
+        ctx.save(); ctx.translate(x + w / 2 + fx, y + h / 2 + fy); ctx.rotate(fRot * Math.PI / 180); ctx.scale(fSc, fSc); ctx.translate(-(x + w / 2), -(y + h / 2));
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = 34 * K; ctx.shadowOffsetY = 14; ctx.fillStyle = "#e6e2d8"; ctx.fillRect(x - 14, y - 14, w + 28, h + 28); ctx.restore();
+        cover(im, x, y, w, h, Math.max(1.18, s + 0.08), e > 0 ? `blur(${6 * e * K}px)` : "", px * 0.75, py * 0.55);
+        if (e > 0) { ctx.save(); ctx.globalAlpha = 0.35 * e; for (let i = 1; i <= 3; i++) cover(im, x, y, w, h, Math.max(1.18, s + 0.08) * (1 + 0.04 * i * e), "", px * 0.75, py * 0.55); ctx.restore(); }
+        ctx.restore();
+      } else if (L.mode === "torn") {
+        // Plane 1: manuscript dollying & panning strongly behind
+        cover(im, 0, 0, LW, LH, Math.max(1.2, s), L.dim ? `brightness(${L.dim})` : "", px * 0.9, py * 0.7);
+        // Plane 2: torn orange paper edges sweeping strongly in opposite direction
         const k = Math.min(1, (n - L.from) / 9), ease = 1 - Math.pow(1 - k, 3);
+        const tx = -px * 0.95, ty = -py * 0.85;
         let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
         const band = (y0, dir) => {
-          ctx.save(); ctx.beginPath(); ctx.moveTo(0, dir < 0 ? -10 : LH + 10);
-          for (let x = 0; x <= LW + 14; x += 14) ctx.lineTo(x, y0 + (rnd() - 0.5) * 16 + Math.sin(x / 90) * 6);
-          ctx.lineTo(LW + 14, dir < 0 ? -10 : LH + 10); ctx.closePath();
-          ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10 * K; ctx.fillStyle = "#f2efe8"; ctx.fill();
+          ctx.save(); ctx.translate(tx, dir * ty * 0.7); ctx.beginPath(); ctx.moveTo(-120, dir < 0 ? -40 : LH + 40);
+          for (let x = -120; x <= LW + 134; x += 14) ctx.lineTo(x, y0 + (rnd() - 0.5) * 16 + Math.sin(x / 90) * 6);
+          ctx.lineTo(LW + 134, dir < 0 ? -40 : LH + 40); ctx.closePath();
+          ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 16 * K; ctx.fillStyle = "#f2efe8"; ctx.fill();
           ctx.shadowBlur = 0; ctx.translate(0, -dir * 7); ctx.fillStyle = "rgb(226,92,28)"; ctx.fill(); ctx.restore();
         };
         band(-60 + (LH > LW ? 260 : 200) * ease, -1); band(LH + 60 - (LH > LW ? 280 : 220) * ease, 1);
+      } else {
+        // Full mode: Plane 1 dimmed background panning + dollying; Plane 2 (when parallax card enabled) floating foreground card gliding in opposite parallax!
+        const bgSc = Math.max(1.22, s + 0.08);
+        cover(im, 0, 0, LW, LH, bgSc, L.dim ? `brightness(${L.dim * 0.78}) blur(${(L.parallax ? 4 : 0) * K}px)` : "", -px * 0.85, -py * 0.6);
+        if (L.parallax) {
+          const [cx, cy, cw, ch] = L.card || (LH > LW ? [95, 420, 528, 620] : [580, 125, 610, 460]);
+          const fSc = 1 + (s - 1) * 0.65, fx = px * 0.9, fy = py * 0.65, fRot = (pdx >= 0 ? -1.5 : 1.5) * (sm - 0.5);
+          ctx.save(); ctx.translate(cx + cw / 2 + fx, cy + ch / 2 + fy); ctx.rotate(fRot * Math.PI / 180); ctx.scale(fSc, fSc); ctx.translate(-(cx + cw / 2), -(cy + ch / 2));
+          ctx.save(); ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = 32 * K; ctx.shadowOffsetY = 14; ctx.fillStyle = "#e6e2d8"; ctx.fillRect(cx - 10, cy - 10, cw + 20, ch + 20); ctx.restore();
+          cover(im, cx, cy, cw, ch, Math.max(1.2, s + 0.06), "", px * 0.6, py * 0.45);
+          ctx.restore();
+        }
       }
     }
     if (L.flash && L.flash.includes(n)) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(0, 0, LW, LH); ctx.restore(); }

@@ -32,10 +32,11 @@ or the **reanimate** skill's `scripts/` folder: bun + Playwright + `ffmpeg-stati
 4. **B-roll.** Use black-and-white archival stills, one per idea, each held **about 4–5 s**, with captions running on top.
    - Never cover a behind-word or shirt-word moment: those need the speaker on screen.
    - Modes:
-     - `full`: dimmed 0.5–0.8 so the white captions read, with a push-in.
-     - `framed`: a print on a blurred copy of itself.
-     - `collage`: 3 prints slam in on the spoken items.
-     - `torn`: orange torn paper, for writing and story ideas.
+     - `full`: dimmed 0.5–0.8 so the white captions read, with a push-in (pass `parallax=True` to float a separated foreground framed card in opposing parallax).
+     - `framed`: a print on a blurred copy of itself (with 3-plane parallax when `pan` is set).
+     - `collage`: 3 prints slam in on the spoken items, separated on distinct Z-depth planes (`-0.55`, `+0.45`, `+1.55`).
+     - `torn`: orange torn paper, for writing and story ideas, counter-drifting over the photo.
+   - **Parallax & dolly:** pass alternating dolly-in / dolly-out `zoom` (e.g. `[1.04, 1.18]` / `[1.18, 1.04]`) and `pan=[dx, dy]` (e.g. `[84, -20]` / `[-84, 20]`) on every `photo()` call so B-roll never looks static.
    - Enter on the spoken word with a flash or a sound.
 5. **Accents** happen about once every 6–8 s:
    - `burn()` (light leak) 3 frames before a new section;
